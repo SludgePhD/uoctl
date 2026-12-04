@@ -67,3 +67,6 @@ version of Rust that was succeeded 6 months ago, you'd also use an at least 6 mo
 this library.
 
 Compatibility with older Rust versions may be provided on a best-effort basis.
+
+The minimum supported Rust version is specified as `rust-version` in `Cargo.toml`, and tested
+against in CI, so Cargo's resolver should find a version for you that works.
