@@ -140,8 +140,8 @@ use std::{ffi::c_int, fmt, io, marker::PhantomData, ops::BitOr, os::fd::AsRawFd}
 /// Often, the argument `T` is a pointer to a struct that contains the actual arguments.
 ///
 /// While [`Ioctl`] cannot handle `ioctl`s that require passing more than one argument to the
-/// `ioctl(2)` function, Linux doesn't have any `ioctl`s that take more than one argument, and is
-/// unlikely to gain any in the future.
+/// `ioctl(2)` function, most Unices don't have any `ioctl`s that take more than one argument, and
+/// are unlikely to gain any in the future.
 ///
 /// The [`Ioctl`] type is constructed with the free functions [`_IO`], [`_IOR`], [`_IOW`],
 /// [`_IOWR`], and [`_IOC`].
@@ -285,7 +285,8 @@ impl<T> Ioctl<*const T> {
     /// Does not change the request code.
     ///
     /// Many linux headers define `ioctl`s like `_IOW('U', 100, int)`, but then expect the `int`
-    /// argument to be passed as a direct argument to `ioctl(2)` instead of passing a pointer.
+    /// argument to be passed as a direct argument to `ioctl(2)` instead of being passed behind a
+    /// pointer.
     /// This method can be used to bind to these `ioctl`s.
     ///
     /// # Example
