@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.0.2
+
+- Add support for `mips_r6` architecture variants.
+- `Ioctl` and `NoArgs` now implement `Debug`.
+- Improved error message when building on unsupported platforms, and when an ioctl payload
+  exceeds the maximum size.
+
+MSRV is now 1.95, due to the use of `cfg_select!`.
+
 ## v1.0.1
 
 - Initial stable release.

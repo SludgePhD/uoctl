@@ -1,10 +1,10 @@
 [package]
 name = "uoctl"
-version = "1.0.1"
+version = "1.0.2"
 edition = "2024"
 license = "0BSD"
 rust-version = "1.95"  # (keep this in sync with `ci.yaml`)
-categories = ["os::linux-apis"]
+categories = ["os::linux-apis", "os::android-apis", "os::freebsd-apis", "os::macos-apis", "os::unix-apis"]
 keywords = ["file", "descriptor", "io", "control"]
 repository = "https://github.com/SludgePhD/uoctl"
 description = "`ioctl`, uoctl, we all octl. Helpers for binding to `ioctl`-based interfaces."
