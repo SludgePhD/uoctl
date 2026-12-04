@@ -11,3 +11,6 @@ description = "`ioctl`, uoctl, we all octl. Helpers for binding to `ioctl`-based
 
 [dependencies]
 libc = "0.2.172"
+
+[lints.clippy]
+tabs_in_doc_comments = "allow"  # doc snippets are verbatim C headers
