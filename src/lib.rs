@@ -153,6 +153,7 @@ pub struct Ioctl<T: ?Sized = NoArgs> {
 
 impl<T: ?Sized> Copy for Ioctl<T> {}
 impl<T: ?Sized> Clone for Ioctl<T> {
+    #[inline]
     fn clone(&self) -> Self {
         *self
     }
@@ -203,6 +204,7 @@ impl<T: ?Sized> Ioctl<T> {
     /// println!("{} bytes in input buffer", bytes);
     /// # std::io::Result::Ok(())
     /// ```
+    #[inline]
     pub const fn from_raw(request: u32) -> Self {
         Self {
             request,
@@ -252,6 +254,7 @@ impl<T: ?Sized> Ioctl<T> {
     /// unsafe { libc::close(vm_fd) };
     /// # std::io::Result::Ok(())
     /// ```
+    #[inline]
     pub const fn cast_arg<T2>(self) -> Ioctl<T2> {
         Ioctl {
             request: self.request,
@@ -270,6 +273,7 @@ impl<T: ?Sized> Ioctl<T> {
     /// This library always uses [`u32`] in its interface because [`u32`] is the smallest
     /// platform-independent type capable of encoding every `ioctl` number used in Linux' encoding
     /// scheme.
+    #[inline]
     pub const fn request(self) -> u32 {
         self.request
     }
@@ -576,6 +580,7 @@ pub const IOC_INOUT: Dir = _IOC_READ_WRITE;
 /// # std::io::Result::Ok(())
 /// ```
 #[allow(non_snake_case)]
+#[inline]
 pub const fn _IO(ty: u8, nr: u8) -> Ioctl<NoArgs> {
     _IOC(_IOC_NONE, ty, nr, 0)
 }
@@ -618,6 +623,7 @@ pub const fn _IO(ty: u8, nr: u8) -> Ioctl<NoArgs> {
 /// # std::io::Result::Ok(())
 /// ```
 #[allow(non_snake_case)]
+#[inline]
 pub const fn _IOR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
     const {
         assert!(
@@ -715,6 +721,7 @@ pub const fn _IOR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
 /// # std::io::Result::Ok(())
 /// ```
 #[allow(non_snake_case)]
+#[inline]
 pub const fn _IOW<T>(ty: u8, nr: u8) -> Ioctl<*const T> {
     const {
         assert!(
@@ -736,6 +743,7 @@ pub const fn _IOW<T>(ty: u8, nr: u8) -> Ioctl<*const T> {
 /// argument size limit.
 /// This typically means that the wrong type `T` was specified.
 #[allow(non_snake_case)]
+#[inline]
 pub const fn _IOWR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
     const {
         assert!(
@@ -754,6 +762,7 @@ pub const fn _IOWR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
 /// Linux does not have a function/macro like this, and it typically uses [`_IOW`] to define
 /// `ioctl`s that pass `int`s (often necessitating a call to [`Ioctl::with_direct_arg`]).
 #[allow(non_snake_case)]
+#[inline]
 pub const fn _IOWINT(group: u8, nr: u8) -> Ioctl<c_int> {
     _IOC(IOC_VOID, group, nr, size_of::<c_int>())
 }
