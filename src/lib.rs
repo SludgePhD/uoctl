@@ -612,7 +612,10 @@ pub const fn _IO(ty: u8, nr: u8) -> Ioctl<NoArgs> {
 #[allow(non_snake_case)]
 pub const fn _IOR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
     const {
-        assert!(size_of::<T>() <= platform::MAX_ARG_SIZE);
+        assert!(
+            size_of::<T>() <= platform::MAX_ARG_SIZE,
+            "size of `T` exceeds limit",
+        );
     }
     _IOC(_IOC_READ, ty, nr, size_of::<T>())
 }
@@ -706,7 +709,10 @@ pub const fn _IOR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
 #[allow(non_snake_case)]
 pub const fn _IOW<T>(ty: u8, nr: u8) -> Ioctl<*const T> {
     const {
-        assert!(size_of::<T>() <= platform::MAX_ARG_SIZE);
+        assert!(
+            size_of::<T>() <= platform::MAX_ARG_SIZE,
+            "size of `T` exceeds limit",
+        );
     }
     _IOC(_IOC_WRITE, ty, nr, size_of::<T>())
 }
@@ -724,7 +730,10 @@ pub const fn _IOW<T>(ty: u8, nr: u8) -> Ioctl<*const T> {
 #[allow(non_snake_case)]
 pub const fn _IOWR<T>(ty: u8, nr: u8) -> Ioctl<*mut T> {
     const {
-        assert!(size_of::<T>() <= platform::MAX_ARG_SIZE);
+        assert!(
+            size_of::<T>() <= platform::MAX_ARG_SIZE,
+            "size of `T` exceeds limit",
+        );
     }
     _IOC(_IOC_READ_WRITE, ty, nr, size_of::<T>())
 }
@@ -761,7 +770,9 @@ pub const fn _IOWINT(group: u8, nr: u8) -> Ioctl<c_int> {
 ///
 /// # Panics
 ///
-/// This function may panic when `size` exceeds the (platform-specific) maximum parameter size.
+/// This function may panic when `size` exceeds the maximum parameter size.
+/// The maximum size is technically platform-specific, but for portability this library always
+/// enforces the smallest limit imposed by any platform.
 ///
 /// # Example
 ///
@@ -795,9 +806,13 @@ pub const fn _IOWINT(group: u8, nr: u8) -> Ioctl<c_int> {
 /// # std::io::Result::Ok(())
 /// ```
 #[allow(non_snake_case)]
+#[track_caller]
 #[inline]
 pub const fn _IOC<T: ?Sized>(dir: Dir, ty: u8, nr: u8, size: usize) -> Ioctl<T> {
-    assert!(size <= platform::MAX_ARG_SIZE);
+    assert!(
+        size <= platform::MAX_ARG_SIZE,
+        "`_IOC` size argument exceeds limit",
+    );
 
     let request = platform::_IOC(dir.0, ty as u32, nr as u32, size as u32);
     Ioctl::from_raw(request)
