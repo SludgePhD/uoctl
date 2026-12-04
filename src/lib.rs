@@ -101,6 +101,8 @@
 //!
 //! ***TL;DR**: don't worry about it kitten :)*
 
+#![warn(missing_docs, missing_debug_implementations)]
+
 #[doc = include_str!("../README.md")]
 mod readme {}
 
@@ -411,6 +413,21 @@ impl<T> Ioctl<T> {
     }
 }
 
+impl<T: ?Sized> fmt::Debug for Ioctl<T> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        struct Hex32(u32);
+        impl fmt::Debug for Hex32 {
+            fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+                write!(f, "{:#010x}", self.0)
+            }
+        }
+
+        f.debug_struct("Ioctl")
+            .field("request", &Hex32(self.request))
+            .finish()
+    }
+}
+
 /// Indicates that an [`Ioctl`] does not take any arguments.
 ///
 /// This is used as the type parameter of [`Ioctl`]s returned by the [`_IO`] function.
@@ -461,6 +478,11 @@ impl<T> Ioctl<T> {
 pub struct NoArgs {
     // Unsized type so that the `impl<T> Ioctl<T>` does not conflict.
     _f: [u8],
+}
+impl fmt::Debug for NoArgs {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("NoArgs")
+    }
 }
 
 /// Direction of an [`Ioctl`].
@@ -873,5 +895,19 @@ mod tests {
     #[should_panic(expected = "`_IOC_NONE` cannot be combined with other values")]
     fn dir_write_or_none() {
         let _ = _IOC_WRITE | _IOC_NONE;
+    }
+
+    #[test]
+    fn debug() {
+        fn check<T>(val: Ioctl<T>, out: &str) {
+            assert_eq!(format!("{:?}", val), out);
+        }
+
+        if cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            check(
+                _IOR::<*mut c_int>(b'R', 0x00),
+                "Ioctl { request: 0x80085200 }",
+            );
+        }
     }
 }
