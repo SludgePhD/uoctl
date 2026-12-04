@@ -7,7 +7,7 @@ on:
 
 env:
   RUSTUP_MAX_RETRIES: 10
-  MSRV: 1.85.0  # (keep this in sync with `Cargo.toml`'s `rust-version`)
+  MSRV: 1.95.0  # (keep this in sync with `Cargo.toml`'s `rust-version`)
   # Tests have to run as root on GHA since the VM image is very restrictive about
   # who can open "fun" device files like `/dev/uinput`.
   CICD_SUDO: 1

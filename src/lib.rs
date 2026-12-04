@@ -104,23 +104,31 @@
 #[doc = include_str!("../README.md")]
 mod readme {}
 
-#[cfg(any(target_os = "linux", target_os = "android"))]
-#[path = "platform/linux.rs"]
-mod platform;
-
-#[cfg(any(
-    target_os = "macos",
-    target_os = "ios",
-    target_os = "tvos",
-    target_os = "visionos",
-    target_os = "watchos",
-    target_os = "freebsd",
-    target_os = "dragonfly",
-    target_os = "openbsd",
-    target_os = "netbsd",
-))]
-#[path = "platform/bsd.rs"]
-mod platform;
+cfg_select! {
+    any(target_os = "linux", target_os = "android") => {
+        #[path = "platform/linux.rs"]
+        mod platform;
+    }
+    any(
+        target_os = "macos",
+        target_os = "ios",
+        target_os = "tvos",
+        target_os = "visionos",
+        target_os = "watchos",
+        target_os = "freebsd",
+        target_os = "dragonfly",
+        target_os = "openbsd",
+        target_os = "netbsd",
+    ) => {
+        #[path = "platform/bsd.rs"]
+        mod platform;
+    }
+    _ => {
+        compile_error!(
+            "uoctl doesn't support the target platform; Linux, Android, and BSD-derived systems are supported"
+        );
+    }
+}
 
 use std::{ffi::c_int, fmt, io, marker::PhantomData, ops::BitOr, os::fd::AsRawFd};
 
